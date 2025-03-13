@@ -49,9 +49,9 @@ nano /etc/nftables.conf
 Nftables.conf
 ````
 table filter {
-   chain forward {
-      type filter hook forward priority filter; <ins>policy accept</ins>
-   }
+chain forward {
+   type filter hook forward priority filter; policy accept
+  }
 }
 
 table inet nat {
