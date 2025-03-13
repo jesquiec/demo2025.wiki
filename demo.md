@@ -933,7 +933,7 @@ http://mediawiki.au-team.irpo:8080     🚀мб надо ещё /install.php🚀
 ![image](https://github.com/user-attachments/assets/a643d3b9-1761-4393-9e91-0a13727f0950)
 
 
-``• Передаём его на HQ-SRV: scp LocalSettings.php admin@11.11.11.11:/tmp HQ-SRV: • Проверяем:
+• Проверяем:
 ````
 ls /tmp/
 ````
@@ -997,7 +997,8 @@ chain prerouting {
 ````
 chain prerouting {
    type nat hook postrouting priority filter: policy accept
-   ip daddr 172.16.4.1 tcp dport 2024 dnat ip to 192.168.100.2:2024}
+   ip daddr 172.16.4.1 tcp dport 2024 dnat ip to 192.168.100.2:2024
+}
 ````
 
 ### HQ-SRV MOODLE
@@ -1027,7 +1028,7 @@ systemctl enable --now apache2
 mysql
 ````
 CREATE DATABASE moodledb DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci;
-
+````
 ````
 CREATE USER 'moodle'@'localhost' IDENTIFIED BY 'P@ssw0rd';
 ````
@@ -1042,7 +1043,7 @@ EXIT;
 
 #### git MOODLE
 ````
-apt update && apt install -y git
+apt install -y git
 ````
 Дергаем модуль
 ````
@@ -1057,7 +1058,7 @@ cd moodle
 git branch -a
 ````
 ![image](https://github.com/user-attachments/assets/5eb29c5a-83f6-493d-8718-4b3a35ed11e0)
-
+ОБЯЗАТЕЛЬНО БЕРЁМ 403_STABLE⚠️ 
 ````
 git branch --track MOODLE_403_STABLE origin/MOODLE_403_STABLE 
 ````
@@ -1209,7 +1210,7 @@ nano /etc/nginx/sites-available/reverse-proxy.conf
 Добавьте настройки для проксирования запросов :
 Добавьте конфигурацию в файл reverse-proxy.conf:
 ![image](https://github.com/user-attachments/assets/03394497-d493-471f-a6ad-a24c833968b8)
-
+*можно копировать зажимая shift и хз что
 •  Создайте символическую ссылку на этот файл в папке sites-enabled для активации конфигурации:
 
 ````
