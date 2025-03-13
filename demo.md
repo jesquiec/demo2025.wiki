@@ -67,10 +67,6 @@ systemctl enable --now nftables
 ````
 
 ````
-/etc/nftables.conf
-````
-
-````
 sysctl -p
 ````
 
