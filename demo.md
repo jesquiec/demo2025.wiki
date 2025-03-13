@@ -48,7 +48,12 @@ nano /etc/nftables.conf
 ````
 Nftables.conf
 ````
-*** policy accept
+table filter {
+   chain forward {
+      type filter hook forward priority filter; /b/policy accept/b/
+   }
+}
+
 table inet nat {
 chain postrouting {
    type nat hook postrouting prioirty srcnat
