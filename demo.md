@@ -156,12 +156,12 @@ echo net.ipv4.ip_forward=1 >> /etc/sysctl.conf && sysctl -p
 ````
 
 
+настроим Nftables.conf
 ````
 nano /etc/nftables.conf
 ````
-Nftables.conf
 ````
-table filter {
+table inet filter {
 chain forward {
    type filter hook forward priority filter; policy accept
   }
