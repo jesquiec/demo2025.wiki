@@ -8,7 +8,7 @@
 
 ### HQ-RTR
 ```bash
-**hostnamectl **set-hostname hq-rtr.au-team.irpo; exec bash
+hostnamectl set-hostname hq-rtr.au-team.irpo; exec bash
 ````
 ```bash
 nano /etc/network/interfaces
@@ -307,10 +307,10 @@ apt install openssh-server openssh-client
 ````
 nano /etc/ssh/sshd_config
 ````
-:warning::warning::warning:Перемога:warning::warning:
-Типо нада менять порт но нам по:rocket:уй
+Перемога
+Типо нада менять порт но нам по🚀уй
 ````
-ПОКА ДИМА НЕ ПРИДУМАЛ НЕ МЕНЯЕМ!!!! Port 2025
+ПОКА ДИМА НЕ ПРИДУМАЛ НЕ МЕНЯЕМ⚠️⚠️⚠️⚠️⚠️⚠️ Port 2025
 AllowUsers sshuser
 MaxAuthTries 2
 Banner /etc/issue.net
@@ -322,7 +322,19 @@ echo "Authorized access only" > /etc/issue.net
 ````
 systemctl restart sshd
 ````
-
+HQ-CLI⚠️⚠️⚠️⚠️ ssh установлен но не включен
+````
+nano /etc/openssh/sshd_config
+````
+РАССКОММЕНЧИВАЕМ ПОРТ
+````
+port 22
+````
+ЛИБО ПРОСТО (но не факт что будет работать⚠️)
+````
+systemctl reboot sshd
+systemctl enable --now sshd
+````
 ### HQ-RTR DHCP
 ````
 apt update && apt install -y isc-dhcp-server
@@ -334,7 +346,7 @@ nano /etc/init.d/isc-dhcp-server
 
 
 ````
-echo INTERFACES="ens20 >> /etc/init.d/isc-dhcp-server
+echo INTERFACES="ens20" >> /etc/init.d/isc-dhcp-server
 ````
 
 ````
@@ -422,8 +434,10 @@ apt update && apt install -y samba* krb5* winbind smbclient
 hostname
 ````
 Ожидается ответ:
-br-srv.au-team.irpo
-
+````
+br-srv@ br-srv.au-team.irpo
+````
+добавляем имя домена
 ````
 domainname au-team.irpo
 ````
@@ -444,7 +458,7 @@ rm -rf /var/cache/samba/
 ````
 mkdir -p /var/lib/samba/sysvol
 ````
-:warning::warning:СКОРЕЕ ВСЕГО БЕЗ ПЕРЕЗАГРУЗКИ НЕ УСТАНОВИТСЯ САМБА И ЗАВИСНЕТ
+⚠️⚠️⚠️⚠️⚠️СКОРЕЕ ВСЕГО БЕЗ ПЕРЕЗАГРУЗКИ НЕ УСТАНОВИТСЯ САМБА И ЗАВИСНЕТ⚠️⚠️⚠️⚠️⚠️
 ````
 reboot
 ````
@@ -468,10 +482,25 @@ samba-tool domain provision
 ````
 reboot
 ````
-
+и проверяем работает ли:
 ````
 samba-tool domain info 127.0.0.1
 ````
+
+⚠️⚠️⚠️⚠️
+теперь на всех машинах а именно HQ-RTR,BR-RTR,HQ-SRV,BR-SRV,CLI
+в /etc/resolv.conf можно прописать 192.168.100.2
+````
+nano /etc/resolv.conf
+````
+````
+nameserver 192.168.100.2
+````
+**если не уверены что всё работает проверяем пинги через:**
+ping br-srv.au-team.irpo
+ping hq-rtr.au-team.irpo
+ping hq-srv.au-team.irpo
+ping au-team.au-team.irpo
 
 ### CLI
 
@@ -483,22 +512,6 @@ apt-get remove alterator-datetime
 
 ````
 apt-get update && apt-get install -y task-auth-ad-sssd
-````
-
-Потом тестим 
-
-````
-cat /etc/resolv.conf
-````
-
-⚠️⚠️⚠️⚠️
-на всех машинах а именно HQ-RTR,BR-RTR,HQ-SRV,BR-SRV,CLI
-в /etc/resolv.conf прописать 192.168.100.2
-````
-nano /etc/resolv.conf
-````
-````
-nameserver 192.168.100.2
 ````
 
 ````
@@ -534,7 +547,7 @@ klist
 ````
 apt-get install -y admc
 ````
-⚠️Если не работает то ⚠️
+⚠️⚠️Если не работает то⚠️⚠️
 ````
 nano /etc/krb5.conf
 ````
@@ -560,7 +573,7 @@ nano /etc/sudoers
 ````
 
 ### HQ-SRV MDADM
-ДОБАВЛЯЕМ 3 ДИСКА ПО 1 ГБ В НАСТРОЙКАХ HQ-SRV:warning:
+ДОБАВЛЯЕМ 3 ДИСКА ПО 1 ГБ В НАСТРОЙКАХ HQ-SRV⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️
 далее проверяем добавились ли они (sdc sdb sdd (могут отличаться))
 ````
 lsblk
@@ -569,7 +582,7 @@ lsblk
 ````
 apt-update && apt install mdadm
 ````
-ЕСЛИ НЕ УСТАНАВЛИВАЕТСЯ:warning::warning::warning: (если в резольве стоит адрес hq-srv (192.168.100.2 или иной) то установиться на любой машине не сможет)
+ЕСЛИ НЕ УСТАНАВЛИВАЕТСЯ⚠️⚠️⚠️⚠️⚠️⚠️⚠️⚠️ (если в резольве стоит адрес hq-srv (192.168.100.2 или иной) то установиться на любой машине не сможет)
 ````
 nano /etc/resolv.conf
 ````
@@ -761,7 +774,7 @@ BR-RTR ansible_host=br-rtr.au-team.irpo
 ````
 
 ### SSH  
-⚠️nameserver везде сделать 192.168.100.2⚠️
+⚠️⚠️⚠️⚠️⚠️nameserver везде сделать 192.168.100.2⚠️⚠️⚠️⚠️
 
 BR-SRV
 ````
