@@ -17,21 +17,21 @@ HQ-RTR INTERFACES
 ````
 auto ens18
 iface ens18 inet static
-address 172.16.4.2/28
-gateway 172.16.4.1
+   address 172.16.4.2/28
+   gateway 172.16.4.1
 
 auto ens19
 iface ens19 inet static
-address 192.168.100.1/26
+   address 192.168.100.1/26
 
 auto tun0
 iface tun0 inet tunnel
-mode gre
-address 172.16.100.1
-netmask 255.255.255.252
-local 172.16.4.2
-endpoint 172.16.5.2
-ttl 255
+   mode gre
+   address 172.16.100.1
+   netmask 255.255.255.252
+   local 172.16.4.2
+   endpoint 172.16.5.2
+   ttl 255
 ````
 
 ````
@@ -39,7 +39,7 @@ systemctl restart networking
 ````
 
 ````
-nano /etc/sysctl.conf || echo "net.ipv4.ip_forward=1" > /etc/sysctl.conf
+echo net.ipv4.ip_forward=1 >> /etc/sysctl.conf && sysctl -p
 ````
 
 
@@ -100,10 +100,11 @@ systemctl restart frr
 6.network 172.16.100.0/30 area 0
 7.passive-interface default
 8.int tun0
-9.ex
+9.no ip ospf passive
 10.line vty
 11.password P@ssw0rd
-12.end
+12.do wr mem
+13.ex
 ````
 
 ````
@@ -126,21 +127,21 @@ HQ-RTR INTERFACES
 ````
 auto ens18
 iface ens18 inet static
-address 172.16.5.2/28
-gateway 172.16.5.1
+   address 172.16.5.2/28
+   gateway 172.16.5.1
 
 auto ens19
-iface ens19 inet static
-address 192.168.200.1/27
+   iface ens19 inet static
+   address 192.168.200.1/27
 
 auto tun0
 iface tun0 inet tunnel
-mode gre
-address 172.16.100.2
-netmask 255.255.255.252
-local 172.16.5.2
-endpoint 172.16.4.2
-ttl 255
+   mode gre
+   address 172.16.100.2
+   netmask 255.255.255.252
+   local 172.16.5.2
+   endpoint 172.16.4.2
+   ttl 255
 ````
 
 ````
@@ -148,7 +149,7 @@ systemctl restart networking
 ````
 
 ````
-nano /etc/sysctl.conf || echo "net.ipv4.ip_forward=1" > /etc/sysctl.conf
+echo net.ipv4.ip_forward=1 >> /etc/sysctl.conf && sysctl -p
 ````
 
 
@@ -157,7 +158,12 @@ nano /etc/nftables.conf
 ````
 Nftables.conf
 ````
-*** policy accept
+table filter {
+chain forward {
+   type filter hook forward priority filter; policy accept
+  }
+}
+
 table inet nat {
 chain postrouting {
    type nat hook postrouting prioirty srcnat
@@ -200,10 +206,11 @@ systemctl restart frr
 5.network 172.16.100.0/30 area 0
 6.passive-interface default
 7.int tun0
-8.ex
+8.no ip ospf passive
 9.line vty
 10.password P@ssw0rd
-11.end
+11.do wr mem
+12.ex
 ````
 
 ````
@@ -228,8 +235,8 @@ HQ-SRV INTERFACES
 ````
 auto ens18
 iface ens18 inet static
-address 192.168.100.2/26
-gateway 192.168.100.1
+   address 192.168.100.2/26
+   gateway 192.168.100.1
 ````
 
 
@@ -248,8 +255,8 @@ BR-SRV INTERFACES
 ````
 auto ens18
 iface ens18 inet static
-address 192.168.200.2/27
-gateway 192.168.200.1
+   address 192.168.200.2/27
+   gateway 192.168.200.1
 ````
 
 ````
@@ -304,7 +311,7 @@ nano /etc/ssh/sshd_config
 :warning::warning::warning:Перемога:warning::warning:
 Типо нада менять порт но нам по:rocket:уй
 ````
-Port 2025
+ПОКА ДИМА НЕ ПРИДУМАЛ НЕ МЕНЯЕМ!!!! Port 2025
 AllowUsers sshuser
 MaxAuthTries 2
 Banner /etc/issue.net
@@ -328,7 +335,7 @@ nano /etc/init.d/isc-dhcp-server
 
 
 ````
-echo "INTERFACES="/20"/" > /etc/init.d/isc-dhcp-server
+echo INTERFACES="ens20 >> /etc/init.d/isc-dhcp-server
 ````
 
 ````
@@ -353,14 +360,6 @@ systemctl restart isc-dhcp-server
 
 ````
 apt update && apt install -y dnsmasq
-````
-
-````
-nano /etc/resolv.conf
-````
-
-````
-nameserver 10.0.1.4
 ````
 
 ````
@@ -390,8 +389,10 @@ nano /usr/share/dnsmasq/init-system-common
 Нужно найти строку 
 ````
 DNSMASQ_OPTS="${DNSMASSQ_OPTS} --local-service"
+````
 и превратить в 
-DNSMASQ_OPTS="${DNSMASSQ_OPTS} "
+````
+DNSMASQ_OPTS="${DNSMASSQ_OPTS}"
 ````
 
 ````
@@ -421,7 +422,7 @@ apt update && apt install -y samba* krb5* winbind smbclient
 ````
 hostname
 ````
-Ожидается ответ
+Ожидается ответ:
 br-srv.au-team.irpo
 
 ````
@@ -444,7 +445,10 @@ rm -rf /var/cache/samba/
 ````
 mkdir -p /var/lib/samba/sysvol
 ````
-
+:warning::warning:СКОРЕЕ ВСЕГО БЕЗ ПЕРЕЗАГРУЗКИ НЕ УСТАНОВИТСЯ САМБА И ЗАВИСНЕТ
+````
+reboot
+````
 ````
 ip link delete docker0
 ````
@@ -461,7 +465,7 @@ samba-tool domain provision
 
 Если вдруг устоновка не пошла дальше тогда пишем rm -rf а так же ip link delete docker0  все эти команды по новой и ребутаем тачку после пишем  samba-tool domain provision
 
-Обязательно reboot
+Обязательно снова reboot
 ````
 reboot
 ````
@@ -488,10 +492,15 @@ apt-get update && apt-get install -y task-auth-ad-sssd
 cat /etc/resolv.conf
 ````
 
-⚠️⚠️ До того как написать host нужно сделать Это⚠️⚠️
-
+⚠️⚠️⚠️⚠️
 на всех машинах а именно HQ-RTR,BR-RTR,HQ-SRV,BR-SRV,CLI
 в /etc/resolv.conf прописать 192.168.100.2
+````
+nano /etc/resolv.conf
+````
+````
+nameserver 192.168.100.2
+````
 
 ````
 host au-team.irpo
@@ -552,23 +561,26 @@ nano /etc/sudoers
 ````
 
 ### HQ-SRV MDADM
-
+ДОБАВЛЯЕМ 3 ДИСКА ПО 1 ГБ В НАСТРОЙКАХ HQ-SRV:warning:
+далее проверяем добавились ли они (sdc sdb sdd (могут отличаться))
 ````
 lsblk
 ````
-
+если добавились:
 ````
 apt-update && apt install mdadm
 ````
-
+ЕСЛИ НЕ УСТАНАВЛИВАЕТСЯ:warning::warning::warning: (если в резольве стоит адрес hq-srv (192.168.100.2 или иной) то установиться на любой машине не сможет)
 ````
-lsblk
+nano /etc/resolv.conf
 ````
-
+````
+nameserver 10.0.1.4
+````
 ````
 mdadm --create --verbose /dev/md0 --level=5 --raid-devices=3 /dev/sdb /dev/sdc /dev/sdd
 ````
-
+хз зач но проверим
 ````
 cat /proc/mdstat
 ````
