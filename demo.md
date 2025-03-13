@@ -8,7 +8,7 @@
 
 ### HQ-RTR
 ```bash
-hostnamectl set-hostname hq-rtr.au-team.irpo; exec bash 🚀 
+**hostnamectl **set-hostname hq-rtr.au-team.irpo; exec bash
 ````
 ```bash
 nano /etc/network/interfaces
