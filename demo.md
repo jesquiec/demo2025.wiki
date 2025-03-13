@@ -809,6 +809,10 @@ ssh-copy-id hq-rtr.au-team.irpo
 ssh-copy-id sshuser@hq-srv.au-team.irpo
 ````
 ⚠️⚠️ВРЕМЕННО⚠️⚠️ ЕСЛИ НЕ ДАЁТ ЗАХОДИМ НА HQ-SRV В /etc/ssh/sshd_config, МЕНЯЕМ ПОРТ НА 22 (Port 22) И УДАЛЯЕМ В КОНЦЕ СТРОЧКУ "AllowUsers: sshuser"
+в таком случае: (можно попробовать ещё через root: root@hq-srv.au-team.irpo)
+````
+ssh-copy-id hq-srv.au-team.irpo
+````
 ````
 ssh-copy-id hq-cli.au-team.irpo
 ````
