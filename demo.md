@@ -10,6 +10,7 @@
 ```bash
 hostnamectl set-hostname hq-rtr.au-team.irpo; exec bash
 ````
+настроим адресацию
 ```bash
 nano /etc/network/interfaces
 ```
