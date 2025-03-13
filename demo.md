@@ -596,7 +596,7 @@ mdadm --create --verbose /dev/md0 --level=5 --raid-devices=3 /dev/sdb /dev/sdc /
 ````
 cat /proc/mdstat
 ````
-
+далее монтируем:
 
 ````
 mdadm --detail --scan | tee -a /etc/mdadm.conf
@@ -623,7 +623,7 @@ mkdir -p /raid5/nfs
 ````
 
 ````
-chmod 777 /raid/nfs
+chmod 777 /raid5/nfs
 ````
 Отредачить Exports
 
@@ -655,15 +655,19 @@ cmd
 mkdir -p /mnt/nfs
 ````
 
-Добавить строку
-
+В fstab:
 ````
 nano /etc/fstab
 ````
+Добавить строку:
 ````
 hq-srv.au-team.irpo:/raid5/nfs /mnt/nfs nfs defaults 0 0
 ````
-
+монтируем
+````
+mount -a
+````
+проверяем подключене
 ````
 df -h | grep /mnt/nfs
 ````
@@ -749,7 +753,13 @@ chronyc clients
 ````
 
 ### Ansible BR-SRV
-
+⚠️⚠️⚠️С РЕЗОЛЬВОМ 192.168.100.2 КАК ВСЕГДА УСТАНОВКА ИДТИ НЕ БУДЕТ, ПОМЕНЯЕМ НА 10.0.1.4 (можно 1.1.1.1)
+````
+nano /etc/resolv.conf
+````
+````
+nameserver 10.0.1.4
+````
 ````
 apt update && apt install -y ansible
 ````
@@ -786,13 +796,13 @@ ssh-copy-id hq-rtr.au-team.irpo
 ````
 
 ````
-ssh-copy-id hq-srv.au-team.irpo
+ssh-copy-id sshuser@hq-srv.au-team.irpo
 ````
-
+⚠️⚠️ВРЕМЕННО⚠️⚠️ ЕСЛИ НЕ ДАЁТ ЗАХОДИМ НА HQ-SRV В /etc/ssh/sshd_config, МЕНЯЕМ ПОРТ НА 22 (Port 22) И УДАЛЯЕМ В КОНЦЕ СТРОЧКУ "AllowUsers: sshuser"
 ````
 ssh-copy-id hq-cli.au-team.irpo
 ````
-
+CLI должна подключиться, но если не даст заходим на CLI в конфиг /etc/openssh/sshd_config и раскомментим порт 22 (Port 22) и далее перезагрузим systemctl restart sshd
 ````
 ssh-copy-id br-rtr.au-team.irpo
 ````
@@ -806,6 +816,7 @@ ansible all -m ping
 ждем такой ответ
 
 ### Docker BR-SRV moodle
+⚠️ЕСЛИ НЕ УСТАНАВЛИВАЕТСЯ КАК ВСЕГДА /etc/resolv.conf ПИШЕМ nameserver 10.0.1.4 (192.168.100.2 можно проигнорить либо записать как коммент)
 ````
 apt update && apt install -y docker.io docker-compose
 ````
@@ -827,7 +838,7 @@ services:
     image: mediawiki
     restart: always
     ports:
-      - 8000:80
+      - 8080:80
     links:
       - database
     volumes:
@@ -882,7 +893,7 @@ nano /etc/hosts
 
 чапаем в браузер легендарную лису 
 и тут такая возня
-http://mediawiki.au-team.irpo:8080
+http://mediawiki.au-team.irpo:8080     🚀мб надо ещё /install.php🚀
 
 ![image](https://github.com/user-attachments/assets/93398004-e81d-43b2-9369-eaaa1ad26723)
 ![image](https://github.com/user-attachments/assets/29e02fc8-0924-43f1-abef-805bb58cc3c5)
@@ -898,23 +909,22 @@ http://mediawiki.au-team.irpo:8080
 ![image](https://github.com/user-attachments/assets/8264beb1-9a87-4fc4-8b8d-6eea10f15d6d)
 
 ![image](https://github.com/user-attachments/assets/bfe6f4bc-5870-4854-bac2-dbf87f0ab16b)
-> ***Примечание:*** • После чего будет автоматически скачен файл LocalSettings.php - который необходимо передать на HQ-SRV в домашнюю директорию пользователя root туда же где лежим wiki.yml:
+> ***Примечание:*** • После чего будет автоматически скачен файл LocalSettings.php - который необходимо передать на BR-SRV в домашнюю директорию пользователя root туда же где лежит wiki.yml:
 
 ![image](https://github.com/user-attachments/assets/8bb073f5-cf39-4136-8931-c47c050a5c78)
 
- Забираем файл LocalSettings.php с CLI: scp 
-user@192.168.10.2:~/Download/LocalSettings.php
-
+**BR-SRV:** Забираем файл LocalSettings.php с CLI: scp user@192.168.10.2:~/Downloads/LocalSettings.php ./
+если вы под другим пользователем (в начале строчки написано br-srv@root ИЛИ br-srv@user то меняем соответственно)
 
 ![image](https://github.com/user-attachments/assets/a643d3b9-1761-4393-9e91-0a13727f0950)
 
 
-• Передаём его на HQ-SRV: scp LocalSettings.php admin@11.11.11.11:/tmp HQ-SRV: • Проверяем:
+``• Передаём его на HQ-SRV: scp LocalSettings.php admin@11.11.11.11:/tmp HQ-SRV: • Проверяем:
 ````
 ls /tmp/
 ````
 Ответ такой : LocalSettings.php
-
+``
 Пишем 
 ````
 pwd
@@ -946,8 +956,8 @@ docker-compose -f wiki.yml up -d
 
 Идем на Cli
 Чекаем как там вики
-https://wiki.au-team.irpo:8080
-• вход из под пользователя wiki с паролем WikiP@ssw0rd:
+https://mediawiki.au-team.irpo:8080 
+• вход из под пользователя wiki с паролем DEP@ssw0rd:
 
 
 ### BR-RTR NFTABLES
@@ -1101,7 +1111,7 @@ Options -Indexes +FollowSymLinks - означает, что если катал�
  Создаём символьную ссылку из sites-available на sites-enabled:
 
 ````
-ln -s /etc/apache2/sites-available/moodle.conf /etc/sites-enabled/ 
+ln -s /etc/apache2/sites-available/moodle.conf /etc/apache2/sites-enabled/ 
 ````
 • Проверяем синтаксис файла виртуального хоста: 
 ````
@@ -1114,8 +1124,10 @@ Syntax OK
 Правим количество входных переменных, которые могут быть приняты в одном запросе, для работы Moodle - необходимо 5000, а значение в php.ini по умолчанию 1000: 
 
 ````
-sed -i "s/; max_input_vars = 1000/max_input_vars = 5000/g" /etc/php/8.0/apache2-mod_php/php.ini
+sed -i "s/;max_input_vars = 1000/max_input_vars = 5000/g" /etc/php/8.0/apache2-mod_php/php.ini
 ````
+⚠️⚠️ПЕРЕЗАПУСКАЕМ ДО ТОГО КАК НАЧНЕМ ВХОДИТЬ В moodle НА CLI
+ЛИБО ПЕРЕЗАПУСКАЕМ ТОЛЬКО ЧЕРЕЗ ВЕБ БРАУЗЕР, НЕ ЧЕРЕЗ SRV ⚠️ ⚠️⚠️
 
 После можно переходить в браузер для установки Moodle по http://<IP | domain-name>/install.php 
 
@@ -1209,7 +1221,122 @@ apt-get install yandex-browser-stable
 ````
 ![image](https://github.com/user-attachments/assets/e7f09f65-25b9-43c5-9c70-02cf37d5ca26)
 
-ВвСЕ ПОСОС
+
+### МОДУЛЬ 3
+## EASY-RSA ключи
+````
+apt install -y easy-rsa
+````
+````
+cp -r /usr/share/easy-rsa/ .
+````
+проверяем
+````
+ls
+````
+создаем редактируем настраиваем
+````
+mkdir /home/es
+mv easy-rsa/ /home/es/
+chown -R root:root /home/es/easy-rsa/
+chmod -R 700 /home/es/easy-rsa/
+cd /home/es/easy-rsa/
+````
+ищем файл vars.example
+````
+nano vars.example
+````
+и приводим к следующему виду строчки:
+````
+set_var EASYRSA_REQ_COUNTRY       "RU"
+set_var EASYRSA_REQ_PROVINCE      "Moscow"
+set_var EASYRSA_REQ_CITY          "Moscow City"
+set_var EASYRSA_REQ_ORG           "pve test crt"
+set_var EASYRSA_REQ_EMAIL         "example@mail.ru"
+set_var EASYRSA_REQ_OU            "My Unit"
+````
+генерируем сертификат:
+````
+./easyrsa init-pki
+./easyrsa build-ca
+````
+смотрим сертификат:
+````
+cat pki/ca.crt
+````
+````
+cat pki/private/ca.key
+````
+
+## ipsec
+установка strongswan на HQ-RTR и BR-RTR
+
+HQ-RTR:
+````
+apt install -y strongswan
+````
+добавляем строчки на hq-rtr:
+````
+conn gre-tunnel
+    auto=start
+    type=transport
+    left=172.16.4.2
+    leftprotoport=47
+    right=172.16.5.2
+    rightprotoport=47
+    authby=secret
+````
+Настройка общего ключа в /etc/ipsec.secrets:
+````
+nano /etc/ipsec.secrets
+````
+пишем:
+````
+172.16.4.2 172.16.5.2 : PSK "123qwer"
+````
+⚠️⚠️⚠️Вместо 123qwer пишем ключ который захотим⚠️⚠️⚠️
+
+BR-RTR то же самое но ⚠️ меняем местами адреса:
+````
+apt install -y strongswan
+````
+````
+conn gre-tunnel
+    auto=start
+    type=transport
+    left=172.16.5.2
+    leftprotoport=47
+    right=172.16.4.2
+    rightprotoport=47
+    authby=secret
+````
+Настройка общего ключа в /etc/ipsec.secrets:
+````
+nano /etc/ipsec.secrets
+````
+пишем:
+````
+172.16.5.2 172.16.4.2 : PSK "123qwer"
+````
+
+перезагружаем:
+````
+ipsec restart
+````
+и проверяем работоспособность:
+````
+ipsec status
+````
+скачаем tcpdump:
+````
+apt install -y tcpdump
+````
+и проверим работу ipsec'а
+````
+tcpdump -i ens18 ip proto 50
+````
+ens18 - имя внешнего сетевого интерфейса К СЕРВЕРУ⚠️
+Если IPsec настроен правильно, вы должны видеть защищённый трафик между вашими серверами.
 
 
-
+### АБОБА
