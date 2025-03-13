@@ -50,7 +50,7 @@ Nftables.conf
 ````
 table filter {
    chain forward {
-      type filter hook forward priority filter; /b/policy accept/b/
+      type filter hook forward priority filter; ###policy accept
    }
 }
 
