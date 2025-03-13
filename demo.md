@@ -614,7 +614,9 @@ mkfs.ext4 /dev/md0
 ````
 mkdir -p /raid5
 ````
-
+````
+echo "/dev/md0 /raid5 ext4 defaults 0 0" | tee - /etc/fstab /dev/md0 /raid5 /ext4 defaults 0 0
+````
 ````
 mount -a
 ````
