@@ -1,4 +1,4 @@
-### Наша задача разными схэмами обмануть эту гребаную лабалаторку :rocket:
+### Наша задача разными схэмами обмануть эту гребаную лабалаторку 🚀🚀  
 
 
 ![image](https://github.com/user-attachments/assets/e7485aff-1f4f-405d-8f19-3b5c757c3dd4)
@@ -8,7 +8,7 @@
 
 ### HQ-RTR
 ```bash
-hostnamectl set-hostname hq-rtr.au-team.irpo; exec bash
+hostnamectl set-hostname hq-rtr.au-team.irpo; exec bash 🚀 
 ````
 ```bash
 nano /etc/network/interfaces
@@ -65,7 +65,9 @@ chain postrouting {
 ````
 systemctl enable --now nftables
 ````
-
+````
+/etc/nftables.conf
+````
 ````
 sysctl -p
 ````
@@ -183,7 +185,8 @@ sysctl -p
 ````
 apt update && apt install frr -y
 ````
-Настройка фрр
+Настройка фрр Нужно найти строчку 
+ospfd=no и поменять на =yes
 ````
 nano /etc/frr/daemons
 ````
