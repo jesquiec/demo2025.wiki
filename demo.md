@@ -53,7 +53,7 @@ echo net.ipv4.ip_forward=1 >> /etc/sysctl.conf && sysctl -p
 nano /etc/nftables.conf
 ````
 ````
-table filter {
+table inet filter {
 chain forward {
    type filter hook forward priority filter; policy accept
   }
